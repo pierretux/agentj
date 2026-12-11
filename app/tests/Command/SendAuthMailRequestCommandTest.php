@@ -135,31 +135,38 @@ class SendAuthMailRequestCommandTest extends KernelTestCase
     /**
      * @return array<string, array{string, bool}>
      */
-    public static function senderLocalPartProvider(): array
+    public static function senderAddressProvider(): array
     {
         return [
-            'noreply' => ['noreply', false],
-            'no-reply' => ['No-Reply', false],
-            'donotreply' => ['donotreply', false],
-            'ne-pas-repondre' => ['ne-pas-repondre', false],
-            'nepasrepondre' => ['nepasrepondre', false],
-            'suffixed' => ['alerts-noreply', false],
-            'prefixed' => ['noreply.notifications', false],
-            'BATV tagged' => ['prvs=781907b46=noreply', false],
-            'BATV tagged regular address' => ['prvs=781907b46=john.doe', true],
-            'regular address' => ['john.doe', true],
-            'containing reply' => ['reply', true],
-            'containing noreply in a word' => ['xnoreplyx', true],
+            'noreply' => ['noreply@example.com', false],
+            'no-reply' => ['No-Reply@example.com', false],
+            'donotreply' => ['donotreply@example.com', false],
+            'ne-pas-repondre' => ['ne-pas-repondre@example.com', false],
+            'nepasrepondre' => ['nepasrepondre@example.com', false],
+            'suffixed' => ['alerts-noreply@example.com', false],
+            'prefixed' => ['noreply.notifications@example.com', false],
+            'BATV tagged' => ['prvs=781907b46=noreply@example.com', false],
+            'mailer-daemon' => ['MAILER-DAEMON@example.com', false],
+            'postmaster' => ['postmaster@example.com', false],
+            'Google bounce' => ['36uebawckah0opsfqmzhpphmf.dpn@identity-reachout.bounces.google.com', false],
+            'Google Docs bounce' => ['3q6uwaxykalavehci-husuyfji@doclist.bounces.google.com', false],
+            'BATV tagged regular address' => ['prvs=781907b46=john.doe@example.com', true],
+            'regular address' => ['john.doe@example.com', true],
+            'containing reply' => ['reply@example.com', true],
+            'containing noreply in a word' => ['xnoreplyx@example.com', true],
+            'containing postmaster in a word' => ['postmaster.office@example.com', true],
+            'bounces subdomain not from Google' => ['john.doe@bounces.example.com', true],
+            'Google address' => ['john.doe@google.com', true],
         ];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('senderLocalPartProvider')]
-    public function testAuthMailIsSentOnlyToRepliableSenders(string $localPart, bool $expectedSent): void
+    #[\PHPUnit\Framework\Attributes\DataProvider('senderAddressProvider')]
+    public function testAuthMailIsSentOnlyToRepliableSenders(string $senderEmail, bool $expectedSent): void
     {
         $domain = DomainFactory::createOne();
         $recipient = UserFactory::new()->user($domain)->create();
         $sender = UserFactory::new()->user($domain)->create([
-            'email' => $localPart . '@' . $domain->getDomain(),
+            'email' => $senderEmail,
         ]);
         [$addrS, $addrR] = $this->setupAddresses($sender, $recipient);
         $message = $this->setupMail($addrS, [$addrR]);

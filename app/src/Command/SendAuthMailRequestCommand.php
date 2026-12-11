@@ -78,9 +78,10 @@ class SendAuthMailRequestCommand
                 continue;
             }
 
-            // Same for the "no-reply" addresses: they don't accept incoming
-            // emails, so the request would only generate a bounce.
-            if ($this->isNoReplyAddress($message->getSenderAddress()->getEmail())) {
+            // Same for the addresses that don't accept incoming emails
+            // ("no-reply", bounce and null senders): the request would only
+            // generate a bounce.
+            if ($this->isUnrepliableAddress($message->getSenderAddress()?->getEmail())) {
                 $message->setSendCaptcha(time());
                 $this->messageRepository->save($message);
                 continue;
@@ -187,19 +188,34 @@ class SendAuthMailRequestCommand
     }
 
     /**
-     * Return whether the given address is a "no-reply" address (e.g.
-     * noreply@, no-reply@, donotreply@, ne-pas-repondre@, alerts-noreply@).
+     * Return whether the given address cannot receive the authentication
+     * request:
+     *
+     * - the null sender (delivery status notifications);
+     * - "no-reply" addresses (e.g. noreply@, no-reply@, donotreply@,
+     *   ne-pas-repondre@, alerts-noreply@);
+     * - MTA addresses (mailer-daemon@, postmaster@);
+     * - per-message bounce addresses of Google notifications
+     *   (e.g. xxx@identity-reachout.bounces.google.com).
      *
      * The BATV tag (e.g. prvs=1234abcd=noreply@example.com) is ignored.
      */
-    private function isNoReplyAddress(?string $email): bool
+    private function isUnrepliableAddress(?string $email): bool
     {
-        if (!$email) {
-            return false;
+        if (!$email || !str_contains($email, '@')) {
+            return true;
         }
 
-        $localPart = strtolower(explode('@', $email)[0]);
+        [$localPart, $domain] = explode('@', strtolower($email), 2);
         $localPart = preg_replace('/^(?:prvs|msprvs\d*|btv1)=[^=]+=/', '', $localPart) ?? $localPart;
+
+        if (in_array($localPart, ['mailer-daemon', 'postmaster'], true)) {
+            return true;
+        }
+
+        if (preg_match('/(?:^|\.)bounces\.google\.com$/', $domain) === 1) {
+            return true;
+        }
 
         return preg_match(
             '/(?:^|[-_.+])(?:no|do[-_.]?not|ne[-_.]?pas)[-_.]?(?:reply|repondre)(?:[-_.+]|$)/',
