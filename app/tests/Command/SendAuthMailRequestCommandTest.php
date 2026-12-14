@@ -157,6 +157,8 @@ class SendAuthMailRequestCommandTest extends KernelTestCase
             'containing postmaster in a word' => ['postmaster.office@example.com', true],
             'bounces subdomain not from Google' => ['john.doe@bounces.example.com', true],
             'Google address' => ['john.doe@google.com', true],
+            'Apple relay bounce' => ['privaterelay.bounce.cmw27yddvs@privaterelay.appleid.com', false],
+            'Apple relay address' => ['john_doe_at_example_com_cmw27yddvs_d5915317@privaterelay.appleid.com', true],
         ];
     }
 
@@ -170,6 +172,41 @@ class SendAuthMailRequestCommandTest extends KernelTestCase
         ]);
         [$addrS, $addrR] = $this->setupAddresses($sender, $recipient);
         $message = $this->setupMail($addrS, [$addrR]);
+        $this->setupMessageToAuthenticate($message, '-6 hours');
+
+        $command = self::executeCommand('agentj:send-auth-mail-token');
+
+        $command->assertCommandIsSuccessful();
+        self::assertEmailCount($expectedSent ? 1 : 0);
+        self::assertNotSame(0, $message->getSendCaptcha());
+    }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function fromAddressProvider(): array
+    {
+        return [
+            'no-reply rewritten by Apple relay' => [
+                'Example <ne-pas-repondre_at_example_com_cmw27yddvs_d5915317@privaterelay.appleid.com>',
+                false,
+            ],
+            'noreply' => ['Example <noreply@example.com>', false],
+            'regular address' => ['John Doe <john.doe@example.com>', true],
+            'invalid header' => ['undisclosed', true],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('fromAddressProvider')]
+    public function testAuthMailIsNotSentWhenFromIsNoReply(string $fromAddr, bool $expectedSent): void
+    {
+        $domain = DomainFactory::createOne();
+        $recipient = UserFactory::new()->user($domain)->create();
+        $sender = UserFactory::new()->user($domain)->create([
+            'email' => 'privaterelay.bounce.abc@relay.example.com',
+        ]);
+        [$addrS, $addrR] = $this->setupAddresses($sender, $recipient);
+        $message = $this->setupMail($addrS, [$addrR], $fromAddr);
         $this->setupMessageToAuthenticate($message, '-6 hours');
 
         $command = self::executeCommand('agentj:send-auth-mail-token');

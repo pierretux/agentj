@@ -80,8 +80,13 @@ class SendAuthMailRequestCommand
 
             // Same for the addresses that don't accept incoming emails
             // ("no-reply", bounce and null senders): the request would only
-            // generate a bounce.
-            if ($this->isUnrepliableAddress($message->getSenderAddress()?->getEmail())) {
+            // generate a bounce. The From header is checked too, as relays
+            // (e.g. Apple "Hide My Email") replace the envelope sender of
+            // "no-reply" senders by their own bounce address.
+            if (
+                $this->isUnrepliableAddress($message->getSenderAddress()?->getEmail())
+                || $this->isNoReplyAddress($message->getFrom())
+            ) {
                 $message->setSendCaptcha(time());
                 $this->messageRepository->save($message);
                 continue;
@@ -196,7 +201,9 @@ class SendAuthMailRequestCommand
      *   ne-pas-repondre@, alerts-noreply@);
      * - MTA addresses (mailer-daemon@, postmaster@);
      * - per-message bounce addresses of Google notifications
-     *   (e.g. xxx@identity-reachout.bounces.google.com).
+     *   (e.g. xxx@identity-reachout.bounces.google.com);
+     * - bounce addresses of Apple "Hide My Email" relays
+     *   (e.g. privaterelay.bounce.xxx@privaterelay.appleid.com).
      *
      * The BATV tag (e.g. prvs=1234abcd=noreply@example.com) is ignored.
      */
@@ -216,6 +223,29 @@ class SendAuthMailRequestCommand
         if (preg_match('/(?:^|\.)bounces\.google\.com$/', $domain) === 1) {
             return true;
         }
+
+        if ($domain === 'privaterelay.appleid.com' && str_starts_with($localPart, 'privaterelay.bounce.')) {
+            return true;
+        }
+
+        return $this->isNoReplyAddress($localPart . '@' . $domain);
+    }
+
+    /**
+     * Return whether the given address is a "no-reply" address (e.g.
+     * noreply@, no-reply@, donotreply@, ne-pas-repondre@, alerts-noreply@,
+     * or ne-pas-repondre_at_example_com_xxx@ when rewritten by a relay).
+     *
+     * The BATV tag (e.g. prvs=1234abcd=noreply@example.com) is ignored.
+     */
+    private function isNoReplyAddress(?string $email): bool
+    {
+        if (!$email || !str_contains($email, '@')) {
+            return false;
+        }
+
+        $localPart = strtolower(explode('@', $email, 2)[0]);
+        $localPart = preg_replace('/^(?:prvs|msprvs\d*|btv1)=[^=]+=/', '', $localPart) ?? $localPart;
 
         return preg_match(
             '/(?:^|[-_.+])(?:no|do[-_.]?not|ne[-_.]?pas)[-_.]?(?:reply|repondre)(?:[-_.+]|$)/',
