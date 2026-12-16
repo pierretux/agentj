@@ -321,6 +321,16 @@ Entities.Policy.tabs.other: Autre
 Entities.Policy.tabs.policy: Stratégie
 Entities.Policy.tabs.quarantine: Quarantaine
 Entities.Policy.tabs.tagLevel: 'Niveau de tag'
+Entities.RedirectRule.creation_date: 'Date de création'
+Entities.RedirectRule.decision.allow: Autoriser
+Entities.RedirectRule.decision.block: Bloquer
+Entities.RedirectRule.decision.label: Décision
+Entities.RedirectRule.decision.warn: Avertir
+Entities.RedirectRule.edit: 'Modifier la règle de redirection'
+Entities.RedirectRule.index: 'Liste des règles de redirection'
+Entities.RedirectRule.label: 'Règle de redirection'
+Entities.RedirectRule.new: 'Nouvelle règle de redirection'
+Entities.RedirectRule.pattern: "Motif d'URL"
 Entities.Report.mailFromName: 'Rapport AgentJ'
 Entities.Report.numberMessage: Nombre
 Entities.Report.stateMessage: État
@@ -531,6 +541,8 @@ Message.Dialogs.confirmDeleteDomainContent: 'Êtes-vous sur de vouloir supprimer
 Message.Dialogs.confirmDeleteGroupContent: 'Êtes-vous sûr de vouloir supprimer ce groupe ?'
 Message.Dialogs.confirmDeleteMsgContent: 'Êtes-vous sur de vouloir supprimer le message ?'
 Message.Dialogs.confirmDeleteMsgtitle: 'Supprimer le message'
+Message.Dialogs.confirmDeleteRedirectRuleContent: 'Êtes-vous sûr de vouloir supprimer cette règle de redirection ?'
+Message.Dialogs.confirmDeleteRedirectRuleTitle: 'Supprimer la règle de redirection'
 Message.Dialogs.confirmDeleteSenderContentB: 'Êtes-vous sur de vouloir annuler le blocage pour cet expéditeur ?'
 Message.Dialogs.confirmDeleteSenderContentW: "Êtes-vous sur de vouloir annuler l'autorisation pour cet expéditeur ?"
 Message.Dialogs.confirmDeleteSenderTitleB: 'Annuler le blocage'
@@ -560,6 +572,7 @@ Message.Flash.failedToGeneratePublicKey: 'Erreur lors de la génération de la c
 Message.Flash.invalidLdapQuery: 'Requête LDAP incorrecte'
 Message.Flash.ldapNbGroupfound: '$NB_GROUP groupe(s) trouvé(s)'
 Message.Flash.ldapNbUserfound: '$NB_USER utilisateur(s) trouvé(s)'
+Message.Flash.logoUploadFailed: "Le logo n'a pas pu être enregistré, veuillez réessayer."
 Message.Flash.messageDeleted: 'Message supprimé avec succès'
 Message.Flash.messageMarkedAsHam: 'Message marqué comme acceptable avec succès'
 Message.Flash.messageMarkedAsSpam: 'Message marqué comme spam avec succès'
@@ -582,7 +595,7 @@ Message.HumanAuthentication.verified.content: 'Votre adresse email a été véri
 Message.HumanAuthentication.verified.title: "Merci, et bonne journée\_!"
 Message.Object: Objet
 Message.Recipient: Destinataire
-Message.Report.defaultAlertMailContent: "Bonjour,<br /> Vous avez [NB_UNTREATED_MESSAGES] mails qui sont en attentes de validation.<br /><br /> Et [NB_BLOCKED_MESSAGES] messages qui ont été bloqués grâce à AgentJ. <br /><br /> Vous pouvez les traiter sur <a href='[URL_MSGS]'>[URL_MSGS]</a>.<br /><br /> Merci et bonne journée. "
+Message.Report.defaultAlertMailContent: "Bonjour,<br />Vous avez [NB_UNTREATED_MESSAGES] mails qui sont en attentes de validation.<br /><br />[LIST_MAIL_MSGS]<br /><br />Et [NB_BANNED_MESSAGES] messages qui ont été bloqués grâce à AgentJ.<br /><br />Vous pouvez les traiter sur <a href='[URL_MSGS]'>[URL_MSGS]</a>.<br /><br />Merci et bonne journée."
 Message.Report.defaultMailSubject: 'Messages en attente sur AgentJ pour '
 Message.Sender: Expéditeur
 Message.Status.title: Statut
@@ -616,6 +629,7 @@ Navigation.mailboxes.other: 'Autres boîtes mails'
 Navigation.mainSubTitle: 'Solution antispam AgentJ'
 Navigation.policy: Stratégies
 Navigation.poweredBy: 'Propulsé par Agentj'
+Navigation.redirect_rules: 'Règles de redirection'
 Navigation.sourceCode: 'Code source'
 Navigation.spammed: 'Spam détectés'
 Navigation.untreated: 'Non traités'

@@ -4,7 +4,7 @@
 <nav id="sidebar" class="sidebar-wrapper">
     <div class="sidebar-content">
         <!-- sidebar-menu  -->
-        <div class=" sidebar-item sidebar-menu">
+        <div class="sidebar-item sidebar-menu">
             <ul>
                 {% if not feature_flag_disable_dashboard %}
                     <li class="{% if route == 'homepage' %}active{% endif %}">
@@ -165,6 +165,12 @@
                             <a href="{{ path('policy_index') }}">
                                 <i class="fa fa-gem"></i>
                                 <span class="menu-text">{{ 'Navigation.policy'|trans }}</span>
+                            </a>
+                        </li>
+                        <li class="{% if route == 'list_redirect_rules' %}active{% endif %}">
+                            <a href="{{ path('list_redirect_rules') }}">
+                                <i class="fa fa-link"></i>
+                                <span class="menu-text">{{ 'Navigation.redirect_rules'|trans }}</span>
                             </a>
                         </li>
                     {% endif %}

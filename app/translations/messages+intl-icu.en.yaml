@@ -321,6 +321,16 @@ Entities.Policy.tabs.other: Other
 Entities.Policy.tabs.policy: Policy
 Entities.Policy.tabs.quarantine: Quarantine
 Entities.Policy.tabs.tagLevel: 'Tag level'
+Entities.RedirectRule.creation_date: 'Creation date'
+Entities.RedirectRule.decision.allow: Allow
+Entities.RedirectRule.decision.block: Block
+Entities.RedirectRule.decision.label: Decision
+Entities.RedirectRule.decision.warn: Warn
+Entities.RedirectRule.edit: 'Edit redirect rule'
+Entities.RedirectRule.index: 'List of redirect rules'
+Entities.RedirectRule.label: 'Redirect rule'
+Entities.RedirectRule.new: 'New redirect rule'
+Entities.RedirectRule.pattern: 'Matching pattern'
 Entities.Report.mailFromName: 'AgentJ Report'
 Entities.Report.numberMessage: Number
 Entities.Report.stateMessage: State
@@ -531,6 +541,8 @@ Message.Dialogs.confirmDeleteDomainContent: 'Are you sure you want to delete thi
 Message.Dialogs.confirmDeleteGroupContent: 'Are you sure you want to delete this group?'
 Message.Dialogs.confirmDeleteMsgContent: 'Are you sure you want to delete the message?'
 Message.Dialogs.confirmDeleteMsgtitle: 'Delete the message'
+Message.Dialogs.confirmDeleteRedirectRuleContent: 'Are you sure you want to delete this redirect rule?'
+Message.Dialogs.confirmDeleteRedirectRuleTitle: 'Delete redirect rule'
 Message.Dialogs.confirmDeleteSenderContentB: 'Are you sure you want to cancel ban for this sender?'
 Message.Dialogs.confirmDeleteSenderContentW: 'Are you sure you want to cancel the authorization for this sender?'
 Message.Dialogs.confirmDeleteSenderTitleB: 'Cancel the ban'
@@ -560,6 +572,7 @@ Message.Flash.failedToGeneratePublicKey: 'Failed to generate public key'
 Message.Flash.invalidLdapQuery: 'Invalid LDAP query'
 Message.Flash.ldapNbGroupfound: '$NB_GROUP group(s) found'
 Message.Flash.ldapNbUserfound: '$NB_USER user(s) found'
+Message.Flash.logoUploadFailed: 'The logo could not be saved, please try again.'
 Message.Flash.messageDeleted: 'Message deleted successfully'
 Message.Flash.messageMarkedAsHam: 'Message successfully marked as ham'
 Message.Flash.messageMarkedAsSpam: 'Message successfully marked as spam'
@@ -582,7 +595,7 @@ Message.HumanAuthentication.verified.content: 'Your email address has been succe
 Message.HumanAuthentication.verified.title: 'Thank you, have a nice day!'
 Message.Object: Subject
 Message.Recipient: Recipient
-Message.Report.defaultAlertMailContent: 'Hello.<br/> You have [NB_UNTREATED_MESSAGES] emails that are untreated.<br/><br/> And [NB_BLOCKED_MESSAGES] messages that were blocked by AgentJ. <br/><br/> You can treat them on <a href="[URL_MSGS]">[URL_MSGS]</a>.<br/><br/> Thank you and have a nice day. '
+Message.Report.defaultAlertMailContent: 'Hello.<br/>You have [NB_UNTREATED_MESSAGES] emails that are untreated.<br/><br/>[LIST_MAIL_MSGS]<br /><br />And [NB_BANNED_MESSAGES] messages that were blocked by AgentJ.<br/><br/> You can treat them on <a href="[URL_MSGS]">[URL_MSGS]</a>.<br/><br/>Thank you and have a nice day.'
 Message.Report.defaultMailSubject: 'Messages pending on AgentJ for '
 Message.Sender: Sender
 Message.Status.title: Status
@@ -616,6 +629,7 @@ Navigation.mailboxes.other: 'Other mailboxes'
 Navigation.mainSubTitle: 'Antispam solution AgentJ'
 Navigation.policy: Policies
 Navigation.poweredBy: 'Powered by Agentj'
+Navigation.redirect_rules: 'Redirect rules'
 Navigation.sourceCode: 'Source code'
 Navigation.spammed: 'Spam detected'
 Navigation.untreated: Untreated

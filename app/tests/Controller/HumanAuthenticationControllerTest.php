@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use AltchaOrg\Altcha\Solution;
 use App\Amavis\MessageStatus;
+use App\Entity\Message;
 use App\EventSubscriber\SecurityHeadersSubscriber;
 use App\Service\AltchaService;
 use App\Service\CryptEncryptService;
@@ -205,7 +206,7 @@ class HumanAuthenticationControllerTest extends WebTestCase
 
     private function altchaPayload(bool $valid = true): string
     {
-        $challenge = $this->altchaService->buildChallenge(cost: 1);
+        $challenge = $this->altchaService->buildChallenge(cost: 1, counterMin: 1, counterMax: 1);
 
         if ($valid) {
             $solution = $this->altchaService->solveChallenge($challenge);
