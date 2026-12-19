@@ -10,7 +10,7 @@ else
     sed -i "s|\$HTTP_HOST_PORT|:${FRONT_PORT}|g" /etc/nginx/sites-enabled/default
 fi
 
-sed -i 's|memory_limit = 128M|memory_limit = 512M|g' /etc/php/8.4/cli/php.ini
+sed -i 's|^memory_limit = .*|memory_limit = 512M|' /etc/php/8.4/cli/php.ini
 
 cd /var/www/agentj || exit 4
 rm -rf /var/www/agentj/var/cache
