@@ -37,6 +37,22 @@ class UserRepository extends BaseRepository
                         ->getOneOrNullResult();
     }
 
+    /**
+     * Set the date of the last report of the user, without flushing the other
+     * entities managed by the entity manager.
+     */
+    public function updateDateLastReport(User $user, int $date): void
+    {
+        $this->createQueryBuilder('u')
+            ->update()
+            ->set('u.dateLastReport', ':date')
+            ->where('u.id = :id')
+            ->setParameter('date', $date)
+            ->setParameter('id', $user->getId())
+            ->getQuery()
+            ->execute();
+    }
+
     public function findOneByLdapDN(string $dn): ?User
     {
         return $this->createQueryBuilder('u')

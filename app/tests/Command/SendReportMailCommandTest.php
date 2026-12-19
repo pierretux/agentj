@@ -4,6 +4,8 @@ namespace App\Tests\Command;
 
 use App\Amavis\MessageStatus;
 use App\Entity\Address;
+use App\Entity\Message as MessageEntity;
+use App\Entity\Quarantine;
 use App\Tests\CommandHelper;
 use App\Tests\Factory\AddressFactory;
 use App\Tests\Factory\DomainFactory;
@@ -13,6 +15,7 @@ use App\Tests\FactoryHelper;
 use App\Tests\MessageHelper;
 use App\Tests\SessionHelper;
 use App\Util\Url;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Mime\Email;
@@ -248,6 +251,26 @@ class SendReportMailCommandTest extends KernelTestCase
         $this->assertOccurencesCount($mail, 'standard', $addrS->getEmail(), 0);
         $this->assertOccurencesCount($mail, 'list', $addrS->getEmail(), 0);
         $this->assertOccurencesCount($mail, 'spam', $addrS->getEmail(), 1);
+    }
+
+    public function testReportMailUpdatesDateLastReportWithoutLoadingMessagesContent(): void
+    {
+        [$addrS, $addrR] = $this->setupTest();
+        $this->setupMail($addrS, [$addrR], status: MessageStatus::UNTREATED);
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->clear();
+        $startedAt = time();
+
+        $applicationTester = self::executeCommand('agentj:send-report-mail');
+
+        $applicationTester->assertCommandIsSuccessful();
+        self::assertEmailCount(1);
+        $loadedEntities = $entityManager->getUnitOfWork()->getIdentityMap();
+        self::assertNotEmpty($loadedEntities[MessageEntity::class] ?? []);
+        self::assertCount(0, $loadedEntities[Quarantine::class] ?? []);
+        $entityManager->clear();
+        $user = UserFactory::find(['email' => $addrR->getEmail()]);
+        self::assertGreaterThanOrEqual($startedAt, $user->getDateLastReport());
     }
 
     /**

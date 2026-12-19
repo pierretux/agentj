@@ -51,15 +51,15 @@ class SendReportMailCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        $em = $this->doctrine->getManager();
+        $userRepository = $this->doctrine->getRepository(User::class);
 
         $i = 0;
 
         // Get users to send report
-        $allUsers = $em->getRepository(User::class)->activeUsers();
+        $allUsers = $userRepository->activeUsers();
 
         foreach ($allUsers as $userId) {
-            $user = $em->getRepository(User::class)->find($userId);
+            $user = $userRepository->find($userId);
             if (!$user || !$user->getReport()) {
                 continue;
             }
@@ -110,9 +110,10 @@ class SendReportMailCommand extends Command
 
             try {
                 $this->mailer->send($message);
-                $user->setDateLastReport(time());
-                $em->persist($user);
-                $em->flush();
+                // Don't flush the entity manager here: it would compute the
+                // changes of the messages loaded for the reports as well, and
+                // load their whole content from the quarantine in memory.
+                $userRepository->updateDateLastReport($user, time());
 
                 $output->writeln(date('Y-m-d H:i:s') . "\tReport sent to " . $mailTo);
                 $i++;
