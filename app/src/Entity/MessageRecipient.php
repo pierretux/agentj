@@ -15,8 +15,10 @@ class MessageRecipient extends BaseMessageRecipient
     public const AMAVIS_RELEASE_TIMEOUT = '-10 minutes';
 
     #[ORM\ManyToOne(inversedBy: 'messageRecipients')]
-    #[ORM\JoinColumn(name: 'mail_id', referencedColumnName: 'mail_id', onDelete: 'CASCADE')]
+    // The columns must be in the same order as the identifier of the message,
+    // otherwise Doctrine doesn't recognize the messages already loaded.
     #[ORM\JoinColumn(name: 'partition_tag', referencedColumnName: 'partition_tag', onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(name: 'mail_id', referencedColumnName: 'mail_id', onDelete: 'CASCADE')]
     private ?Message $message;
 
     #[ORM\Column(nullable: true)]

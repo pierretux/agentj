@@ -9,8 +9,10 @@ use Doctrine\ORM\Mapping as ORM;
 class Quarantine extends BaseQuarantine
 {
     #[ORM\ManyToOne(inversedBy: 'quarantineChunks')]
-    #[ORM\JoinColumn(name: 'mail_id', referencedColumnName: 'mail_id', onDelete: 'CASCADE')]
+    // The columns must be in the same order as the identifier of the message,
+    // otherwise Doctrine doesn't recognize the messages already loaded.
     #[ORM\JoinColumn(name: 'partition_tag', referencedColumnName: 'partition_tag', onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(name: 'mail_id', referencedColumnName: 'mail_id', onDelete: 'CASCADE')]
     private ?Message $message;
 
     public function getMessage(): Message

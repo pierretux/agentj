@@ -32,7 +32,7 @@ class Message extends BaseMessage
     private Collection $messageRecipients;
 
     /** @var Collection<int, Quarantine> $quarantineChunks */
-    #[ORM\OneToMany(mappedBy: 'message', targetEntity: Quarantine::class)]
+    #[ORM\OneToMany(mappedBy: 'message', targetEntity: Quarantine::class, fetch: 'EXTRA_LAZY')]
     #[ORM\JoinColumn(name: 'mail_id', referencedColumnName: 'mail_id')]
     #[ORM\JoinColumn(name: 'partition_tag', referencedColumnName: 'partition_tag')]
     private Collection $quarantineChunks;

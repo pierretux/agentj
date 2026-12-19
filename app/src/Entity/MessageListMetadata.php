@@ -29,8 +29,10 @@ class MessageListMetadata
      * The metadata are loaded explicitly instead (see ListUnsubscribeService).
      */
     #[ORM\OneToOne(targetEntity: Message::class)]
-    #[ORM\JoinColumn(name: 'mail_id', referencedColumnName: 'mail_id', onDelete: 'CASCADE')]
+    // The columns must be in the same order as the identifier of the message,
+    // otherwise Doctrine doesn't recognize the messages already loaded.
     #[ORM\JoinColumn(name: 'partition_tag', referencedColumnName: 'partition_tag', onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(name: 'mail_id', referencedColumnName: 'mail_id', onDelete: 'CASCADE')]
     private ?Message $message = null;
 
     #[ORM\Column(name: 'list_id', type: Types::STRING, length: 255, nullable: true)]

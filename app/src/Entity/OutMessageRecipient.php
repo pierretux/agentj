@@ -16,8 +16,10 @@ use Doctrine\ORM\Mapping as ORM;
 class OutMessageRecipient extends BaseMessageRecipient
 {
     #[ORM\ManyToOne(inversedBy: 'messageRecipients')]
-    #[ORM\JoinColumn(name: 'mail_id', referencedColumnName: 'mail_id', onDelete: 'CASCADE')]
+    // The columns must be in the same order as the identifier of the message,
+    // otherwise Doctrine doesn't recognize the messages already loaded.
     #[ORM\JoinColumn(name: 'partition_tag', referencedColumnName: 'partition_tag', onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(name: 'mail_id', referencedColumnName: 'mail_id', onDelete: 'CASCADE')]
     private ?OutMessage $message;
 
     public function getMessage(): ?OutMessage
